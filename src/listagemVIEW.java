@@ -37,7 +37,7 @@ private void carregarProdutos() {
         ResultSet rs = st.executeQuery("SELECT * FROM produtos");
 
         while(rs.next()) {
-            model.addRow(new Object[]{rs.getInt("id"), rs.getString("nome"), rs.getDouble("preco")});
+            model.addRow(new Object[]{rs.getInt("id"), rs.getString("nome"), rs.getDouble("valor")});
         }
         con.close();
     } catch(SQLException ex) {
@@ -49,11 +49,11 @@ public void listarItens() {
     DefaultTableModel model = (DefaultTableModel) tabelaItens.getModel();
     model.setRowCount(0); // limpa tabela
     try (Connection con = Conexao.getConnection()) {
-        String sql = "SELECT * FROM itens";
+        String sql = "SELECT * FROM produtos";
         PreparedStatement stmt = con.prepareStatement(sql);
         ResultSet rs = stmt.executeQuery();
         while (rs.next()) {
-            model.addRow(new Object[]{rs.getInt("id"), rs.getString("nome"), rs.getDouble("preco")});
+            model.addRow(new Object[]{rs.getInt("id"), rs.getString("nome"), rs.getDouble("valor")});
         }
     } catch (SQLException e) {
         JOptionPane.showMessageDialog(this, "Erro ao listar itens: " + e.getMessage());
@@ -246,7 +246,7 @@ public void atualizarTabelaItens() {
 
     try (Connection con = conectaDAO.connectDB()) {
         if (con != null) {
-            String sql = "SELECT * FROM itens";
+            String sql = "SELECT * FROM produtos";
             PreparedStatement stmt = con.prepareStatement(sql);
             ResultSet rs = stmt.executeQuery();
 
@@ -254,7 +254,7 @@ public void atualizarTabelaItens() {
                 model.addRow(new Object[]{
                     rs.getInt("id"),
                     rs.getString("nome"),
-                    rs.getDouble("preco")
+                    rs.getDouble("valor")
                 });
             }
         } else {

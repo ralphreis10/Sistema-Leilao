@@ -12,6 +12,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import javax.swing.JOptionPane;
 
 public class cadastroVIEW extends javax.swing.JFrame {
 
@@ -180,11 +181,11 @@ public class cadastroVIEW extends javax.swing.JFrame {
     private void btnSalvarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalvarActionPerformed
 btnSalvar.addActionListener(e -> {
     String nomeItem = cadastroNome.getText();           
-    double preco;
+    double valor;
 
     // Validação do preço
     try {
-        preco = Double.parseDouble(cadastroValor.getText());  
+        valor = Double.parseDouble(cadastroValor.getText());  
     } catch (NumberFormatException ex) {
         JOptionPane.showMessageDialog(frame, "Valor inválido para o preço!", "Erro", JOptionPane.ERROR_MESSAGE);
         return;
@@ -193,23 +194,23 @@ btnSalvar.addActionListener(e -> {
     // Conexão com o banco usando instancia do conectaDAO
     try (Connection con = new conectaDAO().connectDB()) { 
         if (con != null) {
-            String sql = "INSERT INTO itens (nome, preco) VALUES (?, ?)";
+            String sql = "INSERT INTO produtos (nome, valor) VALUES (?, ?)";
             PreparedStatement stmt = con.prepareStatement(sql);
             stmt.setString(1, nomeItem);
-            stmt.setDouble(2, preco);
+            stmt.setDouble(2, valor);
 
             int rows = stmt.executeUpdate();
             if (rows > 0) {
-                JOptionPane.showMessageDialog(frame, "Cadastro realizado com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Cadastro realizado com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
             } else {
-                JOptionPane.showMessageDialog(frame, "Erro ao cadastrar item.", "Erro", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Erro ao cadastrar item.", "Erro", JOptionPane.ERROR_MESSAGE);
             }
         } else {
-            JOptionPane.showMessageDialog(frame, "Falha na conexão com o banco!", "Erro", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Falha na conexão com o banco!", "Erro", JOptionPane.ERROR_MESSAGE);
         }
 
     } catch (SQLException ex) {
-        JOptionPane.showMessageDialog(frame, "Erro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, "Erro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 });
     }//GEN-LAST:event_btnSalvarActionPerformed
