@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import java.util.ArrayList;
+import java.util.List;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -48,7 +49,7 @@ private void carregarProdutos() {
 public void listarItens() {
     DefaultTableModel model = (DefaultTableModel) tabelaItens.getModel();
     model.setRowCount(0); // limpa tabela
-    try (Connection con = Conexao.getConnection()) {
+    try (Connection con = conectaDAO.getConnection()) {
         String sql = "SELECT * FROM produtos";
         PreparedStatement stmt = con.prepareStatement(sql);
         ResultSet rs = stmt.executeQuery();
@@ -175,17 +176,36 @@ public void listarItens() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVenderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVenderActionPerformed
-        String id = id_produto_venda.getText();
-        
-        ProdutosDAO produtosdao = new ProdutosDAO();
-        
-        //produtosdao.venderProduto(Integer.parseInt(id));
-        listarProdutos();
+String id = id_produto_venda.getText();
+
+if (id.isEmpty()) {
+    JOptionPane.showMessageDialog(this, "Digite o ID do produto.");
+    return;
+}
+
+ProdutosDAO produtosdao = new ProdutosDAO();
+
+// Vender o produto
+produtosdao.venderProduto(Integer.parseInt(id));
+
+// Atualizar tabela
+List<ProdutosDTO> lista = produtosdao.listarProdutos(); // <-- chamando no DAO
+
+// Supondo que você tenha uma JTable chamada jTableProdutos
+DefaultTableModel model = (DefaultTableModel) listaProdutos.getModel();
+model.setRowCount(0); // limpa a tabela
+
+for (ProdutosDTO p : lista) {
+    Object[] linha = {p.getId(), p.getNome(), p.getValor(), p.getStatus()};
+    model.addRow(linha);
+}
+
+JOptionPane.showMessageDialog(this, "Produto vendido com sucesso!");
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
-        //vendasVIEW vendas = new vendasVIEW(); 
-        //vendas.setVisible(true);
+        VendasVIEW vendas = new VendasVIEW(); 
+        vendas.setVisible(true);
     }//GEN-LAST:event_btnVendasActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
