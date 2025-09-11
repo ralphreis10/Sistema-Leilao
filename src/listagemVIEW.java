@@ -1,6 +1,12 @@
 
-import java.util.ArrayList;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.util.ArrayList;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -18,8 +24,41 @@ public class listagemVIEW extends javax.swing.JFrame {
      */
     public listagemVIEW() {
         initComponents();
-        listarProdutos();
+         atualizarTabelaItens();
     }
+    
+private void carregarProdutos() {
+    DefaultTableModel model = (DefaultTableModel) tabelaProdutos.getModel();
+    model.setRowCount(0); // limpa a tabela
+
+    try {
+        Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/leiloes", "root", "senha");
+        Statement st = con.createStatement();
+        ResultSet rs = st.executeQuery("SELECT * FROM produtos");
+
+        while(rs.next()) {
+            model.addRow(new Object[]{rs.getInt("id"), rs.getString("nome"), rs.getDouble("preco")});
+        }
+        con.close();
+    } catch(SQLException ex) {
+        JOptionPane.showMessageDialog(this, "Erro ao listar produtos: " + ex.getMessage());
+    }
+}
+    
+public void listarItens() {
+    DefaultTableModel model = (DefaultTableModel) tabelaItens.getModel();
+    model.setRowCount(0); // limpa tabela
+    try (Connection con = Conexao.getConnection()) {
+        String sql = "SELECT * FROM itens";
+        PreparedStatement stmt = con.prepareStatement(sql);
+        ResultSet rs = stmt.executeQuery();
+        while (rs.next()) {
+            model.addRow(new Object[]{rs.getInt("id"), rs.getString("nome"), rs.getDouble("preco")});
+        }
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Erro ao listar itens: " + e.getMessage());
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -201,25 +240,28 @@ public class listagemVIEW extends javax.swing.JFrame {
     private javax.swing.JTable listaProdutos;
     // End of variables declaration//GEN-END:variables
 
-    private void listarProdutos(){
-        try {
-            ProdutosDAO produtosdao = new ProdutosDAO();
-            
-            DefaultTableModel model = (DefaultTableModel) listaProdutos.getModel();
-            model.setNumRows(0);
-            
-            ArrayList<ProdutosDTO> listagem = produtosdao.listarProdutos();
-            
-            for(int i = 0; i < listagem.size(); i++){
+public void atualizarTabelaItens() {
+    DefaultTableModel model = (DefaultTableModel) listaProdutos.getModel();
+    model.setRowCount(0); // limpa tabela
+
+    try (Connection con = conectaDAO.connectDB()) {
+        if (con != null) {
+            String sql = "SELECT * FROM itens";
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
                 model.addRow(new Object[]{
-                    listagem.get(i).getId(),
-                    listagem.get(i).getNome(),
-                    listagem.get(i).getValor(),
-                    listagem.get(i).getStatus()
+                    rs.getInt("id"),
+                    rs.getString("nome"),
+                    rs.getDouble("preco")
                 });
             }
-        } catch (Exception e) {
+        } else {
+            JOptionPane.showMessageDialog(this, "Falha ao conectar ao banco!");
         }
-    
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Erro ao listar itens: " + e.getMessage());
     }
+}
 }
